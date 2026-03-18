@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block title %}Payroll Detail - Employee Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payslip-card {
+        max-width: 900px;
+        margin: 0 auto;
+        border: 2px solid var(--dark-border);
+        box-shadow: none;
+    }
+
+    .payslip-header {
+        border-bottom: 2px solid var(--dark-border);
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .payslip-footer {
+        border-top: 2px solid var(--dark-border);
+        padding-top: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .salary-table th {
+        background: transparent !important;
+        border-bottom: 2px solid var(--dark-border);
+    }
+
+    @media print {
+
+        .sidebar,
+        .btn,
+        .page-header {
+            display: none !important;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+            padding: 0 !important;
+        }
+
+        .payslip-card {
+            border: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center fade-in">
+    <div>
+        <h1 class="page-title">Salary Slip</h1>
+        <p class="page-subtitle">Official payroll record for {{ payroll.get_month_display }} {{ payroll.year }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.is_hr %}
+        {% if not payroll.is_paid %}
+        <a href="{% url 'mark_as_paid' payroll.id %}" class="btn btn-success">
+            <i class="fas fa-check-double"></i> Mark as Paid
+        </a>
+        {% endif %}
+        <a href="{% url 'update_payroll' payroll.id %}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Set Adjustments
+        </a>
+        {% endif %}
+        <button onclick="window.print()" class="btn btn-outline">
+            <i class="fas fa-print"></i> Print Payslip
+        </button>
+        {% if user.is_hr %}
+        <a href="{% url 'payroll_list' %}" class="btn btn-primary">Back to Registry</a>
+        {% else %}
+        <a href="{% url 'my_payroll' %}" class="btn btn-primary">Back to History</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card payslip-card mt-4 fade-in">
+    <div class="card-body">
+        <div class="payslip-header d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-1">CLOUD HRM</h2>
+                <p class="text-muted small mb-0">Employee Management System</p>
+            </div>
+            <div class="text-end">
+                <h3 class="mb-0">Payroll Record</h3>
+                <p class="text-secondary small">{{ payroll.get_month_display }} {{ payroll.year }}</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-6">
+                <div class="mb-2"><span class="text-muted small">Employee Name:</span> <span class="fw-bold">{{  payroll.employee.get_full_name }}</span></div>
+                <div class="mb-2"><span class="text-muted small">Employee ID:</span> <span class="fw-bold">{{ payroll.employee.employee_id }}</span></div>
+                <div class="mb-2"><span class="text-muted small">Department:</span> <span
+                        class="fw-bold text-uppercase">{{ payroll.employee.profile.get_department_display }}</span>
+                </div>
+            </div>
+            <div class="col-6 text-end">
+                <div class="mb-2"><span class="text-muted small">Designation:</span> <span class="fw-bold">
+                        {{ payroll.employee.profile.get_designation_display }}</span></div>
+                <div class="mb-2"><span class="text-muted small">Payment Date:</span> <span class="fw-bold">
+                        {{ payroll.payment_date|date:"M d, Y"|default:"Pending" }}</span></div>
+                <div class="mb-2"><span class="text-muted small">Payment Status:</span>
+                    <span class="badge {% if payroll.is_paid %}badge-success{% else %}badge-warning{% endif %}">
+                        {% if payroll.is_paid %}PAID{% else %}PENDING{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container mb-4">
+            <table class="table salary-table">
+                <thead>
+                    <tr>
+                        <th>Earnings Description</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            Basic Salary
+                            <small class="text-muted d-block">Prorated for {{ payroll.present_days }}/{{ payroll.working_days }} days</small>
+                        </td>
+                        <td class="text-end">₹{{ payroll.earned_basic_salary|stringformat:".2f" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Allowances & Benefits</td>
+                        <td class="text-end">₹{{ payroll.allowances }}</td>
+                    </tr>
+                    <tr class="fw-bold" style="background: rgba(16, 185, 129, 0.05);">
+                        <td>Gross Earnings (Earned)</td>
+                        <td class="text-end text-success">₹{{ payroll.gross_salary|stringformat:".2f" }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container mb-4">
+            <table class="table salary-table">
+                <thead>
+                    <tr>
+                        <th>Deductions Description</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Tax Deducted at Source (TDS)</td>
+                        <td class="text-end">₹{{ payroll.tds|stringformat:".2f" }}</td>
+                    </tr>
+                    {% if payroll.professional_tax > 0 %}
+                    <tr>
+                        <td>Professional Tax</td>
+                        <td class="text-end">₹{{ payroll.professional_tax|stringformat:".2f" }}</td>
+                    </tr>
+                    {% endif %}
+
+                    {% if payroll.deductions != 0 %}
+                    <tr>
+                        <td>Other Adjustments / Deductions</td>
+                        <td class="text-end">₹{{ payroll.deductions|stringformat:".2f" }}</td>
+                    </tr>
+                    {% endif %}
+
+                    <tr>
+                        <td>Unpaid Absence</td>
+                        <td class="text-end text-danger">- Prorated</td>
+                    </tr>
+
+                    <tr class="fw-bold" style="background: rgba(239, 68, 68, 0.05);">
+                        <td>Total Standard Deductions</td>
+                        <td class="text-end text-danger">₹{{ payroll.total_deductions|stringformat:".2f" }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="rounded-4 p-4 d-flex justify-content-between align-items-center"
+            style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%); color: white; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px -10px rgba(13, 148, 136, 0.5);">
+            <div>
+                <h4 class="mb-1 fw-bold">Net Salary Payable</h4>
+                <p class="mb-0 small opacity-75">Take home amount after all deductions</p>
+            </div>
+            <div class="text-end">
+                <h2 class="mb-0 fw-bold" style="font-size: 2.25rem;">₹ {{ payroll.net_salary|stringformat:".2f" }}</h2>
+            </div>
+        </div>
+
+        <div class="payslip-footer row mt-5">
+            <div class="col-6">
+                <p class="small text-muted mb-4">Employee Signature</p>
+                <div style="border-bottom: 1px solid var(--dark-border); width: 200px;"></div>
+            </div>
+            <div class="col-6 text-end">
+                <p class="small text-muted mb-4">Authorized HR Signatory</p>
+                <div style="border-bottom: 1px solid var(--dark-border); width: 200px; margin-left: auto;"></div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <p class="text-muted small">This is a system generated salary slip and does not require a physical stamp
+                unless requested.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

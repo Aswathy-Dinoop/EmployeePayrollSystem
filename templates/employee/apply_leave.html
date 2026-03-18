@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply Leave - EMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --glass-bg: rgba(15, 23, 42, 0.8);
+        --glass-border: rgba(255, 255, 255, 0.05);
+    }
+
+    .premium-form-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .leave-info-card {
+        background: rgba(13, 148, 136, 0.05);
+        border: 1px solid rgba(13, 148, 136, 0.1);
+        border-radius: 12px;
+        padding: 1rem;
+        height: 100%;
+        transition: transform 0.2s;
+    }
+
+    .leave-info-card:hover {
+        transform: translateY(-5px);
+        background: rgba(13, 148, 136, 0.08);
+    }
+
+    .form-control-premium {
+        background: rgba(2, 6, 23, 0.4) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: white !important;
+        padding: 12px 15px !important;
+        border-radius: 10px !important;
+    }
+
+    .form-control-premium:focus {
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1) !important;
+    }
+
+    .section-header {
+        position: relative;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header fade-in">
+    <div class="row align-items-center w-100">
+        <div class="col-md-7">
+            <h1 class="page-title" style="font-size: 1.75rem;">Apply for Leave</h1>
+            <p class="page-subtitle mb-0 small text-muted">
+                <i class="fas fa-calendar-plus text-primary me-2"></i> Submit a new leave request for administrative
+                review.
+            </p>
+        </div>
+        <div class="col-md-5 text-md-end">
+            <a href="{% url 'my_leaves' %}" class="btn btn-primary btn-lg px-4 shadow-lg rounded-4">
+                <i class="fas fa-arrow-left"></i> Back to History
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Form Side -->
+    <div class="col-lg-8">
+        <form method="post" class="premium-form-card p-4 fade-in">
+            {% csrf_token %}
+
+            <div class="section-header d-flex align-items-center">
+                <div class="p-2 rounded-2 bg-primary bg-opacity-10 me-3">
+                    <i class="fas fa-file-signature text-primary"></i>
+                </div>
+                <h5 class="mb-0 fw-bold">Application Details</h5>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <label class="form-label text-muted small fw-bold">LEAVE CATEGORY</label>
+                    <select name="leave_type" class="form-control form-control-premium" required>
+                        <option value="">Select leave type...</option>
+                        {% for lt in leave_types %}
+                        <option value="{{ lt.id }}">{{ lt.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label text-muted small fw-bold">COMMENCEMENT DATE</label>
+                    <input type="date" name="from_date" class="form-control form-control-premium" required
+                        id="from_date">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label text-muted small fw-bold">CONCLUSION DATE</label>
+                    <input type="date" name="to_date" class="form-control form-control-premium" required id="to_date">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label text-muted small fw-bold">PROFESSIONAL REASONING</label>
+                    <textarea name="reason" class="form-control form-control-premium" rows="5" required
+                        placeholder="Please provide the specific reason for your leave request..."></textarea>
+                </div>
+            </div>
+
+            <div class="mt-5 d-flex justify-content-end gap-3 border-top border-white border-opacity-5 pt-4">
+                <button type="reset" class="btn btn-secondary px-4">Clear Form</button>
+                <button type="submit" class="btn btn-primary px-5 py-2 fw-bold">
+                    <i class="fas fa-paper-plane me-2"></i> Submit Application
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Info Side -->
+    <div class="col-lg-4">
+        <div class="premium-form-card p-4 h-100 fade-in" style="animation-delay: 0.1s;">
+            <div class="section-header d-flex align-items-center">
+                <div class="p-2 rounded-2 bg-warning bg-opacity-10 me-3">
+                    <i class="fas fa-info-circle text-warning"></i>
+                </div>
+                <h5 class="mb-0 fw-bold">Leave Policy</h5>
+            </div>
+
+            <div class="space-y-4">
+                {% for lt in leave_types|slice:":4" %}
+                <div class="leave-info-card mb-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="fw-bold text-primary small">{{ lt.name }}</span>
+                        <span class="badge bg-primary bg-opacity-20 text-primary">{{ lt.max_days_per_year }}
+                            Days/Yr</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-4 p-3 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-10">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="fas fa-exclamation-triangle text-danger mt-1"></i>
+                    <p class="small text-danger mb-0">
+                        Applications must be submitted at least 48 hours in advance for planned leaves.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const today = new Date().toISOString().split('T')[0];
+        const fromInput = document.getElementById('from_date');
+        const toInput = document.getElementById('to_date');
+
+        if (fromInput && toInput) {
+            fromInput.setAttribute('min', today);
+            toInput.setAttribute('min', today);
+
+            fromInput.addEventListener('change', () => {
+                toInput.setAttribute('min', fromInput.value);
+            });
+        }
+    });
+</script>
+{% endblock %}

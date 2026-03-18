@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - EMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --glass-bg: rgba(15, 23, 42, 0.8);
+        --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+    }
+
+    .profile-banner {
+        height: 120px;
+        background: linear-gradient(135deg, #0d9488 0%, #1e3a8a 100%);
+        position: relative;
+    }
+
+    .profile-pic-wrapper {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        border: 4px solid #0f172a;
+        background: #1e293b;
+        margin: -70px auto 1rem;
+        position: relative;
+        z-index: 2;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+
+    .profile-pic-wrapper:hover {
+        transform: scale(1.05);
+    }
+
+    .profile-pic-wrapper:hover .upload-overlay {
+        opacity: 1;
+    }
+
+    .upload-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.3s;
+        font-size: 0.75rem;
+    }
+
+    .form-control-premium {
+        background: rgba(2, 6, 23, 0.4) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: white !important;
+        padding: 12px 15px !important;
+        border-radius: 12px !important;
+        width: 100%;
+    }
+
+    .form-control-premium:focus {
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1) !important;
+    }
+
+    .info-readonly-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 1.25rem;
+    }
+
+    .section-title {
+        color: var(--primary-light);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 800;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header fade-in">
+    <h1 class="page-title">Profile Management</h1>
+    <p class="page-subtitle">Update your personal information and profile visibility.</p>
+</div>
+
+<div class="mt-4">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-4 align-items-start">
+            <!-- Sidebar: Identity -->
+            <div class="col-md-12 col-xl-12">
+                <div class="profile-card fade-in">
+                    <div class="profile-banner"></div>
+                    <div class="card-body p-4 pt-0 text-center">
+                        <div class="profile-pic-wrapper" id="picUploadTrigger">
+                            {% if user.profile_picture %}
+                            <img src="{{ user.profile_picture.url }}" id="profilePreview"
+                                style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                            <div id="noProfilePlaceholder"
+                                class="w-100 h-100 d-flex align-items-center justify-content-center text-white-50">
+                                <i class="fas fa-user-tie fa-4x"></i>
+                            </div>
+                            <img src="" id="profilePreview" class="d-none"
+                                style="width: 100%; height: 100%; object-fit: cover;">
+                            {% endif %}
+                            <div class="upload-overlay">
+                                <i class="fas fa-camera mb-1"></i>
+                                <span>Change Photo</span>
+                            </div>
+                            <div class="d-none">{{ user_form.profile_picture }}</div>
+                        </div>
+
+                        <h3 class="h4 mb-1 fw-bold">{{ user.get_full_name }}</h3>
+                        <p class="text-muted small mb-3">#{{ user.employee_id|default:"EMP000" }}</p>
+
+                        <div
+                            class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-10 text-primary small fw-bold mb-4">
+                            <i class="fas fa-briefcase"></i> {{ profile.get_designation_display|default:"Staff" }}
+                        </div>
+
+                        <div class="info-readonly-card text-start">
+                            <div
+                                class="d-flex justify-content-between mb-3 border-bottom border-white border-opacity-5 pb-2">
+                                <span class="text-muted small">Department</span>
+                                <span class="small fw-bold">{{ profile.get_department_display|default:"General" }}</span>
+                            </div>
+                            <div
+                                class="d-flex justify-content-between mb-3 border-bottom border-white border-opacity-5 pb-2">
+                                <span class="text-muted small">Staff Since</span>
+                                <span class="small fw-bold">{{ user.date_of_joining|date:"M Y"|default:"Mar 2026" }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted small">Access Role</span>
+                                <span class="small fw-bold text-success">{{ user.get_role_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Form -->
+            <div class="col-md-12 col-xl-12">
+                <div class="profile-card p-4 fade-in" style="animation-delay: 0.1s;">
+                    <div class="section-title">
+                        <i class="fas fa-user-edit"></i> PERSONAL DETAILS
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small fw-bold">FIRST NAME</label>
+                            {{ user_form.first_name }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small fw-bold">LAST NAME</label>
+                            {{ user_form.last_name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small fw-bold">OFFICIAL EMAIL</label>
+                            {{ user_form.email }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small fw-bold">MOBILE NUMBER</label>
+                            {{ user_form.phone }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small fw-bold">DATE OF BIRTH</label>
+                            {{ user_form.date_of_birth }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-muted small fw-bold">BLOOD GROUP</label>
+                            {{ profile_form.blood_group }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-muted small fw-bold">GENDER ID</label>
+                            {{ profile_form.gender }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-muted small fw-bold">RESIDENTIAL ADDRESS</label>
+                            {{ profile_form.address }}
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-top border-white border-opacity-5 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary px-5 py-2 fw-bold">
+                            <i class="fas fa-save me-2"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+
+                <div class="profile-card p-4 mt-4 fade-in" style="animation-delay: 0.2s;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-3 rounded-3 bg-primary bg-opacity-10 text-primary">
+                            <i class="fas fa-shield-alt fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1 fw-bold">Security & Password</h5>
+                            <p class="mb-0 text-muted small">Keep your account secure by rotating your password
+                                regularly.</p>
+                        </div>
+                        <a href="#" class="btn btn-outline-primary btn-sm ms-auto px-4 rounded-pill">Update
+                            Credentials</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const trigger = document.getElementById('picUploadTrigger');
+        const input = document.querySelector('input[type="file"]');
+        const preview = document.getElementById('profilePreview');
+        const placeholder = document.getElementById('noProfilePlaceholder');
+
+        if (trigger && input) {
+            trigger.addEventListener('click', () => input.click());
+
+            input.addEventListener('change', function () {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        preview.src = e.target.result;
+                        preview.classList.remove('d-none');
+                        if (placeholder) placeholder.classList.add('d-none');
+                    }
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        }
+
+        // Apply premium classes to inputs
+        const inputs = document.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), select, textarea');
+        inputs.forEach(el => {
+            el.classList.add('form-control-premium');
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Monitoring - EMS Admin{% endblock %}
+
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title">Attendance Monitoring</h1>
+        <p class="page-subtitle">Track daily presence and login/logout timings.</p>
+    </div>
+</div>
+
+<div class="card mt-4 fade-in">
+    <div class="card-header">
+        <form method="get" class="row gap-2">
+            <div class="col-md-3">
+                <input type="date" name="date" class="form-control" value="{{ date_filter|default:today }}">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-control">
+                    <option value="">All Statuses</option>
+                    <option value="PRESENT" {% if status_filter == 'PRESENT' %}selected{% endif %}>Present</option>
+
+                    <option value="ABSENT" {% if status_filter == 'ABSENT' %}selected{% endif %}>Absent</option>
+                    <!-- <option value="LATE" {% if status_filter == 'LATE' %}selected{% endif %}>Late</option> -->
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Date</th>
+                        <th>Login Time</th>
+                        <th>Logout Time</th>
+                        <th>Status</th>
+                        <th>Total Hours</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attendance in attendances %}
+                    <tr>
+                        <td><strong>{{ attendance.employee.get_full_name }}</strong></td>
+                        <td>{{ attendance.date|date:"M d, Y" }}</td>
+                        <td><span class="text-success">{{ attendance.login_time|time:"h:i A"|default:"--" }}</span></td>
+                        <td><span class="text-danger">{{ attendance.logout_time|time:"h:i A"|default:"--" }}</span></td>
+                        <td>
+                            {% if attendance.status == 'PRESENT' %}
+                            <span class="badge badge-success">Present</span>
+                            {% elif attendance.status == 'LATE' %}
+                            <span class="badge badge-warning">Late</span>
+                            {% else %}
+                            <span class="badge badge-danger">Absent</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ attendance.get_work_hours.formatted }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center p-5 text-muted">No attendance records found for selected
+                            filters.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

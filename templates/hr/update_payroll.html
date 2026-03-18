@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payroll Adjustment - EMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --glass-bg: rgba(15, 23, 42, 0.8);
+        --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    .payroll-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+    }
+
+    .form-control-premium {
+        background: rgba(2, 6, 23, 0.4) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: white !important;
+        padding: 12px 15px !important;
+        border-radius: 12px !important;
+    }
+
+    .form-control-premium:focus {
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1) !important;
+    }
+
+    .summary-item {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .section-title {
+        color: var(--primary-light);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 800;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .back-btn-premium {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #94a3b8 !important;
+        padding: 10px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .back-btn-premium:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: white !important;
+        transform: translateX(-4px);
+    }
+
+    .amount-badge {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #10b981;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header fade-in">
+    <div class="d-flex justify-content-between align-items-center w-100">
+        <div>
+            <h1 class="page-title" style="font-size: 1.75rem;">Payroll Adjustment</h1>
+            <p class="page-subtitle mb-0 small text-muted">
+                <i class="fas fa-coins text-primary me-2"></i> Fine-tune allowances and deductions for the current
+                cycle.
+            </p>
+        </div>
+        <div>
+            <a href="{% url 'payroll_detail' payroll.id %}" class="back-btn-premium">
+                <i class="fas fa-arrow-left me-2"></i> Return to Payslip
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-4">
+            <!-- Left: Adjustment Form -->
+            <div class="col-lg-7">
+                <div class="payroll-card p-4 fade-in">
+                    <div class="section-title">
+                        <i class="fas fa-adjust"></i> Manual Adjustments
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label class="form-label text-muted small fw-bold">BASIC SALARY (LOCKED)</label>
+                            <div class="input-group">
+                                <span
+                                    class="input-group-text bg-dark border-secondary text-primary border-opacity-25">₹</span>
+                                <input type="text" class="form-control form-control-premium"
+                                    value="{{ payroll.basic_salary }}" disabled
+                                    style="opacity: 0.6; cursor: not-allowed;">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">TOTAL ALLOWANCES</label>
+                            <div class="input-group">
+                                <span
+                                    class="input-group-text bg-dark border-secondary text-success border-opacity-25">+</span>
+                                {{ form.allowances }}
+                            </div>
+                            <small class="text-muted extra-small mt-2 d-block">Bonuses, HRA, Incentives</small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">TOTAL DEDUCTIONS</label>
+                            <div class="input-group">
+                                <span
+                                    class="input-group-text bg-dark border-secondary text-danger border-opacity-25">-</span>
+                                {{ form.deductions }}
+                            </div>
+                            <small class="text-muted extra-small mt-2 d-block">Shortages, Damage, Penalty</small>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label text-muted small fw-bold">ADJUSTMENT JUSTIFICATION</label>
+                            {{ form.remarks }}
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-top border-white border-opacity-5 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary px-5 py-2 fw-bold shadow-lg">
+                            <i class="fas fa-check-circle me-2"></i> Update Financials
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Employee & Stats -->
+            <div class="col-lg-5">
+                <div class="payroll-card p-4 h-100 fade-in" style="animation-delay: 0.1s;">
+                    <div class="section-title">
+                        <i class="fas fa-user-tie"></i> Beneficiary Details
+                    </div>
+
+                    <div class="d-flex align-items-center gap-4 mb-5">
+                        <div
+                            style="width: 80px; height: 80px; border-radius: 20px; background: var(--primary-gradient); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: 800; box-shadow: 0 10px 20px rgba(13, 148, 136, 0.3);">
+                            {{ payroll.employee.first_name.0 }}{{ payroll.employee.last_name.0 }}
+                        </div>
+                        <div>
+                            <h4 class="mb-1 fw-bold">{{ payroll.employee.get_full_name }}</h4>
+                            <p class="text-primary small fw-bold mb-0">#{{ payroll.employee.employee_id|default:"EMP001" }}</p>
+                            <span class="text-muted small">{{ payroll.employee.profile.get_designation_display }}</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="summary-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-muted small mb-0">Pay Period</p>
+                                <span class="fw-bold">{{ payroll.month_name }} {{ payroll.year }}</span>
+                            </div>
+                            <div class="text-end">
+                                <p class="text-muted small mb-0">Attendance</p>
+                                <span class="text-success fw-bold">{{ payroll.present_days }}/{{ payroll.working_days }}
+                                    Days</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-item" style="border-left: 4px solid var(--primary-color);">
+                            <p class="text-muted small mb-1">Current Base Net (Estim.)</p>
+                            <span class="amount-badge">₹{{ payroll.net_salary }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 rounded-3 bg-info bg-opacity-10 border border-info border-opacity-10">
+                        <div class="d-flex gap-3">
+                            <i class="fas fa-info-circle text-info mt-1"></i>
+                            <p class="small text-muted mb-0">
+                                Saving these changes will trigger an automatic recalculation of the final net payout.
+                                Ensure remarks are provided for audit compliance.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Apply classes to form widgets if not already present
+        const formFields = document.querySelectorAll('.payroll-card input, .payroll-card textarea');
+        formFields.forEach(field => {
+            if (!field.disabled) {
+                field.classList.add('form-control-premium');
+            }
+        });
+    });
+</script>
+{% endblock %}
